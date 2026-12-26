@@ -1,0 +1,57 @@
+// SPDX-License-Identifier: MIT
+
+//! A site that lets anybody in as a guest, and then knows them.
+
+#![dialect(Rust)]
+#![never_panics]
+
+use std::process::ExitCode;
+use std::sync::Arc;
+
+use axum::{routes, with, Cookies, HttpError, ServeConfig, State, With};
+use session::{Accounts, Sessions, SignedIn};
+
+#[derive(Clone)]
+struct App {
+    sessions: Arc<Sessions>,
+}
+
+/// Who is calling. The app decides, so an account can be closed at once.
+impl Accounts for App {
+    type Account = String;
+
+    fn signed_in(&self, cookies: &Cookies) -> Result<String, HttpError> {
+        self.sessions.read(cookies).ok_or_else(|| HttpError::unauthorized("sign in first"))
+    }
+}
+
+/// `SignedIn` is a `Caller`, so this route needs no other check.
+fn home(SignedIn(me): SignedIn<String>) -> String {
+    format!("Welcome back, {me}.\n")
+}
+
+/// A real app checks who it is first, such as with a passkey.
+fn sign_in(State(app): State<App>) -> With<&'static str> {
+    with("signed in\n").cookie(app.sessions.start("guest"))
+}
+
+fn sign_out(State(app): State<App>) -> With<&'static str> {
+    with("signed out\n").cookie(app.sessions.end())
+}
+
+routes! { App {
+    GET "/" => home,
+    POST "/sign-in" public => sign_in,
+    POST "/sign-out" public => sign_out,
+} }
+
+fn run() -> Result<(), String> {
+    // A real app keeps its key, or every restart signs everybody out.
+    let key = axum::random_bytes::<32>().map_err(|error| error.to_string())?;
+    let app = App { sessions: Arc::new(Sessions::new(&key)?) };
+    axum::run(app, ([127, 0, 0, 1], 8080).into(), ServeConfig::new()).map_err(|error| error.to_string())
+}
+
+fn main() -> ExitCode {
+    axum::exit(run())
+}

@@ -1,0 +1,18 @@
+// SPDX-License-Identifier: MIT
+
+//! Signed session cookies, and who is signed in.
+//!
+//! [`Sessions`] makes and reads the cookie. [`SignedIn`] is a handler's first
+//! argument when a route is only for people who are signed in, and
+//! [`Accounts`] is how the app says who that is.
+//!
+//! The whole library is proved not to panic.
+
+#![dialect(Rust)]
+#![never_panics]
+
+mod session;
+mod signed_in;
+
+pub use session::{Sessions, MIN_KEY_BYTES};
+pub use signed_in::{Accounts, SignedIn};
