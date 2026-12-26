@@ -1,15 +1,15 @@
 <p align="center">
-  <img src="docs/brand/banner.jpg" width="100%" alt="rattle-session: Remember who is signed in, with a cookie nobody can forge. The picture is of Moonshadow, a silver rattlesnake by a lake under the full moon.">
+  <img src="docs/brand/banner.jpg" width="100%" alt="rattle-framework-session: Remember who is signed in, with a cookie nobody can forge. The picture is of Moonshadow, a silver rattlesnake by a lake under the full moon.">
 </p>
 
-<h1 align="center">rattle-session</h1>
+<h1 align="center">rattle-framework-session</h1>
 
 <p align="center">
   <b>Sessions for <a href="https://github.com/anthropics/rattle">Rattle</a> apps: signed cookies that remember who is signed in.</b>
 </p>
 
 <p align="center">
-  <a href="https://github.com/jtrefry/rattle-session/actions/workflows/test.yml"><img src="https://github.com/jtrefry/rattle-session/actions/workflows/test.yml/badge.svg?branch=main" alt="Tests"></a>
+  <a href="https://github.com/jtrefry/rattle-framework-session/actions/workflows/test.yml"><img src="https://github.com/jtrefry/rattle-framework-session/actions/workflows/test.yml/badge.svg?branch=main" alt="Tests"></a>
   <img src="https://img.shields.io/badge/never_panics-proved-12a071" alt="Never panics: proved">
   <img src="https://img.shields.io/badge/status-research_preview-orange" alt="Status: research preview">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
@@ -25,7 +25,7 @@ When someone signs in, the server sends their browser a cookie that holds a shor
 
 The server does not store anything about sessions.
 
-**Building an app?** Start with a framework: [rattle-web](https://github.com/jtrefry/rattle-web) for websites, or [rattle-tiny-api](https://github.com/jtrefry/rattle-tiny-api) for JSON APIs. You can add this library to either one.
+**Building an app?** Start with a framework: [rattle-framework-web](https://github.com/jtrefry/rattle-framework-web) for websites, or [rattle-framework-api](https://github.com/jtrefry/rattle-framework-api) for JSON APIs. You can add this library to either one.
 
 ## Why it is built this way
 
@@ -35,7 +35,7 @@ Checking who is calling should also be impossible to forget. In our frameworks, 
 
 ## An example
 
-This program signs every visitor in as "guest" and then welcomes them back. A real app would first check who they are, for example with [rattle-passkey](https://github.com/jtrefry/rattle-passkey).
+This program signs every visitor in as "guest" and then welcomes them back. A real app would first check who they are, for example with [rattle-framework-passkey](https://github.com/jtrefry/rattle-framework-passkey).
 
 ```rust
 #![dialect(Rust)]
@@ -127,11 +127,11 @@ If you set up your app by hand, add this to `MODULE.bazel`, and add `@rattle_fra
 bazel_dep(name = "rattle_framework_session")
 local_path_override(
     module_name = "rattle_framework_session",
-    path = "../rattle-session",
+    path = "../rattle-framework-session",
 )
 ```
 
-Rattle does not have a package registry yet, so your app has to list the folder of every library it uses. Add entries for `rattle-base`, `rattle-http`, `rattle-json`, `rattle-crypto` and `rattle-axum` in the same way.
+Rattle does not have a package registry yet, so your app has to list the folder of every library it uses. Add entries for `rattle-framework-base`, `rattle-framework-http`, `rattle-framework-json`, `rattle-framework-crypto` and `rattle-framework-axum` in the same way.
 
 ## See it in a real game
 
