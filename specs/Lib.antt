@@ -1,0 +1,19 @@
+-- SPDX-License-Identifier: MIT
+
+from Prim.Native.Nat use ℕ, ◌-◌, ◌<◌, ◌≤◌, ◌^◌
+from Rattle.base.specs use decode
+from Rattle.core.specs.Numbers.Decimal use ReadsAs
+from Rattle.core.specs.Text.Utf8 use IsUtf8
+from std.Bool use Bool, true
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Option use some
+from std.Path use ◌≡◌
+
+-- When a session is accepted, and with which value: the tag was right, and the
+-- payload is a time in decimal that is later than `at`, a dot (46), and the
+-- value in hex, which is UTF-8.
+abbrev pub Accepts : Bool → List ℕ → ℕ → List ℕ → Type 0
+Accepts verified payload at value =
+    (verified ≡ true) × (expires : List ℕ) × (encoded : List ℕ) × (time : ℕ) ×
+    (payload ≡ expires ++ (46 ∷ encoded)) × ReadsAs expires time ×
+    time ≤ 2 ^ 64 - 1 × at < time × (decode encoded [] ≡ some value) × IsUtf8 value
