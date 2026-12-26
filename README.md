@@ -121,12 +121,12 @@ python3 libs/rattle-framework/scripts/app.py add session
 
 It also adds any other libraries that this one needs.
 
-If you set up your app by hand, add this to `MODULE.bazel`, and add `@rattle_session//:session` to the `deps` in `BUILD.bazel`:
+If you set up your app by hand, add this to `MODULE.bazel`, and add `@rattle_framework_session//:session` to the `deps` in `BUILD.bazel`:
 
 ```
-bazel_dep(name = "rattle_session")
+bazel_dep(name = "rattle_framework_session")
 local_path_override(
-    module_name = "rattle_session",
+    module_name = "rattle_framework_session",
     path = "../rattle-session",
 )
 ```
