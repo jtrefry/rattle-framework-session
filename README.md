@@ -9,31 +9,34 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/status-planned-lightgrey" alt="Status: planned">
+  <a href="https://github.com/jtrefry/rattle-session/actions/workflows/test.yml"><img src="https://github.com/jtrefry/rattle-session/actions/workflows/test.yml/badge.svg?branch=main" alt="Tests"></a>
+  <img src="https://img.shields.io/badge/never_panics-proved-12a071" alt="Never panics: proved">
+  <img src="https://img.shields.io/badge/status-research_preview-orange" alt="Status: research preview">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
 </p>
 
 <p align="center">
-  <a href="#an-example">Example</a> · <a href="#what-it-will-do">What it will do</a> · <a href="#until-it-is-here">Until it is here</a> · <a href="https://github.com/jtrefry/rattle-framework">The whole family</a>
+  <a href="#an-example">Example</a> · <a href="#what-is-in-it">What is in it</a> · <a href="#what-it-does-for-you">What it does for you</a> · <a href="#use-it-in-your-app">Use it</a> · <a href="https://github.com/jtrefry/rattle-framework">The whole family</a>
 </p>
 
 A route that is not `public` must say who is calling, or it does not compile. `SignedIn` is how it says so for people: it reads a signed cookie, and your app decides whose it is.
 
-**This library is planned. There is no code here to use yet.** [Until it is here](#until-it-is-here) says what to use today.
-
-**Building an app?** Start one level up, where more is done for you: [rattle-web](https://github.com/jtrefry/rattle-web) for websites and web apps, or [rattle-tiny-api](https://github.com/jtrefry/rattle-tiny-api) for JSON APIs. They are frameworks for building with AI, where the compiler checks the work, and this library will be one of the parts that you can add.
+**Building an app?** Start one level up, where more is done for you: [rattle-web](https://github.com/jtrefry/rattle-web) for websites and web apps, or [rattle-tiny-api](https://github.com/jtrefry/rattle-tiny-api) for JSON APIs. They are frameworks for building with AI, where the compiler checks the work, and this library is one of the parts that you can add.
 
 ## An example
 
 ```rust
+#![dialect(Rust)]
+#![never_panics]
+
+use std::process::ExitCode;
 use std::sync::Arc;
 
-use axum::http::Response;
-use axum::{with, Cookies, HttpError, IntoResponse, State};
+use axum::{routes, with, Cookies, HttpError, ServeConfig, State, With};
 use session::{Accounts, Sessions, SignedIn};
 
 #[derive(Clone)]
-pub struct App {
+struct App {
     sessions: Arc<Sessions>,
 }
 
@@ -51,41 +54,68 @@ fn home(SignedIn(me): SignedIn<String>) -> String {
     format!("Welcome back, {me}.\n")
 }
 
-/// Call this once the person has proved who they are.
-fn welcome(app: &App, account: &str) -> Response {
-    with("signed in\n").cookie(app.sessions.start(account)).into_response()
+/// A real app checks who it is first, such as with a passkey.
+fn sign_in(State(app): State<App>) -> With<&'static str> {
+    with("signed in\n").cookie(app.sessions.start("guest"))
 }
 
-fn sign_out(State(app): State<App>) -> Response {
-    with("signed out\n").cookie(app.sessions.end()).into_response()
+fn sign_out(State(app): State<App>) -> With<&'static str> {
+    with("signed out\n").cookie(app.sessions.end())
 }
 
-axum::routes! { App {
+routes! { App {
     GET "/" => home,
+    POST "/sign-in" public => sign_in,
     POST "/sign-out" public => sign_out,
 } }
+
+fn run() -> Result<(), String> {
+    // A real app keeps its key, or every restart signs everybody out.
+    let key = axum::random_bytes::<32>().map_err(|error| error.to_string())?;
+    let app = App { sessions: Arc::new(Sessions::new(&key)?) };
+    axum::run(app, ([127, 0, 0, 1], 8080).into(), ServeConfig::new()).map_err(|error| error.to_string())
+}
+
+fn main() -> ExitCode {
+    axum::exit(run())
+}
 ```
 
-`GET /` has no `public`, so leaving out `SignedIn` would stop the build.
+`GET /` has no `public`, so leaving out `SignedIn` would stop the build. CI builds this program on every change, and the compiler proves that it cannot panic.
 
-This comes from a trial of the design, where it was built and proved never to panic. Names may still change before the first release.
-
-## What it will do
+## What is in it
 
 | Part | What for |
 |---|---|
 | `Sessions::new(key)` | Cookies signed with your key, of 32 bytes or more |
 | `start`, `end`, `read` | Sign somebody in, sign them out, and find out who it is |
+| `cookie_name`, `lifetime` | Another name than `session`, and another end than seven days |
 | `SignedIn<Account>` | The caller, as the first argument of a handler |
 | `Accounts` | How your app turns a cookie into an account, or refuses |
 
-The cookie is `HttpOnly`, `Secure` and `SameSite=Lax` unless you say otherwise, and its end date is part of what is signed. There is no table of sessions to keep.
+## What it does for you
 
-## Until it is here
+- **A cookie cannot be changed.** Its value and its end date are signed, so a changed or old one reads as nobody.
+- **Scripts cannot read it.** The cookie is `HttpOnly`, `Secure` and `SameSite=Lax`.
+- **There is no table of sessions to keep.** The server stores nothing, so any server with the key can read them.
 
-`Sessions` and `SignedIn` are in [rattle-web](https://github.com/jtrefry/rattle-web) today, and work.
+**What is in the cookie is signed, not hidden.** Put an id in it, and not a secret.
 
-[What you can use today](https://github.com/jtrefry/rattle-framework/blob/main/docs/features.md) lists every feature of the family and where it is.
+**Signing out deletes the cookie in that browser.** A copy that somebody took before keeps working until its end date. If your app must be able to end it sooner, keep a number for each account, put it in the cookie too, and compare the two in `signed_in`.
+
+## Use it in your app
+
+Add this to `MODULE.bazel`, and `@rattle_session//:session` to the `deps` in `BUILD.bazel`:
+
+```
+bazel_dep(name = "rattle_session")
+local_path_override(
+    module_name = "rattle_session",
+    path = "../rattle-session",
+)
+```
+
+Rattle has no package registry, so an app names the folder of each library it uses. It needs `rattle-base`, `rattle-http`, `rattle-json`, `rattle-gzip`, `rattle-crypto` and `rattle-axum` the same way.
 
 ## See the family in a live game
 
@@ -93,17 +123,18 @@ The cookie is `HttpOnly`, `Secure` and `SameSite=Lax` unless you say otherwise, 
 
 **[Play Rattle Trail now](https://rattletrail.com)**, free in your browser. It is a multiplayer 3D game, and the showcase for the whole family. Its players stay signed in with the session cookies that move here. The [game's code](https://github.com/jtrefry/rattle-trail) is open too.
 
-## Read this first
+## Read this before you ship
 
-- **Rattle is a research preview.** Anthropic says it is not security audited and should not be used in production. The same will go for this library.
-- **Rattle builds on x86-64 Linux.**
-- **There is no release date.** [The plan](https://github.com/jtrefry/rattle-framework/blob/main/docs/plan.md) has the order of work.
+- **Rattle is a research preview.** Anthropic says it is not security audited and should not be used in production. The same goes for this library.
+- **What is proved:** memory safety, and that no function here can panic, whatever it is given. The rest is tested, not proved. Rattle's [threat model](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md) says what its proofs rest on.
+- **Running out of memory** still ends the process.
+- **No TLS.** Put a proxy such as Caddy in front, since browsers send a `Secure` cookie over `https` only.
 
 ## The family
 
-This library is one of many small ones, each with one job, so that an app carries only what it uses. It will be built on `axum-core`, `rattle-crypto`. [rattle-framework](https://github.com/jtrefry/rattle-framework) has [the goals](https://github.com/jtrefry/rattle-framework/blob/main/docs/goals.md), and [how the libraries fit together](https://github.com/jtrefry/rattle-framework/blob/main/docs/dependencies.md).
+This library is one of many small ones, each with one job, so that an app carries only what it uses. It is built on `axum-core`, which is in [rattle-axum](https://github.com/jtrefry/rattle-axum), [rattle-crypto](https://github.com/jtrefry/rattle-crypto) and [rattle-base](https://github.com/jtrefry/rattle-base). [rattle-framework](https://github.com/jtrefry/rattle-framework) has [the goals](https://github.com/jtrefry/rattle-framework/blob/main/docs/goals.md), and [how the libraries fit together](https://github.com/jtrefry/rattle-framework/blob/main/docs/dependencies.md).
 
-To work on this library, start with [AGENTS.md](AGENTS.md).
+To work on this library, start with [AGENTS.md](AGENTS.md), and test with `bazel test //...` on x86-64 Linux.
 
 The snake at the top is Moonshadow. It was drawn with the tools of [Rattle Trail](https://github.com/jtrefry/rattle-trail), and is not in the game yet.
 
