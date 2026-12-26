@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="docs/brand/banner.jpg" width="100%" alt="rattle-session: Who is signed in, in a cookie nobody can forge. The picture is of Moonshadow, a silver rattlesnake by a lake under the full moon.">
+  <img src="docs/brand/banner.jpg" width="100%" alt="rattle-session: Remember who is signed in, with a cookie nobody can forge. The picture is of Moonshadow, a silver rattlesnake by a lake under the full moon.">
 </p>
 
 <h1 align="center">rattle-session</h1>
 
 <p align="center">
-  <b>Signed session cookies for <a href="https://github.com/anthropics/rattle">Rattle</a>, and a <code>SignedIn</code> that a route cannot forget.</b>
+  <b>Sessions for <a href="https://github.com/anthropics/rattle">Rattle</a> apps: signed cookies that remember who is signed in.</b>
 </p>
 
 <p align="center">
