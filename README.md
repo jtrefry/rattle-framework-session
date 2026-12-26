@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/brand/banner.jpg" width="100%" alt="rattle-session: Who is signed in, in a cookie nobody can forge. The picture is of Moonshadow, a silver rattlesnake by a lake under the full moon.">
+</p>
+
 <h1 align="center">rattle-session</h1>
 
 <p align="center">
@@ -100,5 +104,7 @@ The cookie is `HttpOnly`, `Secure` and `SameSite=Lax` unless you say otherwise, 
 This library is one of many small ones, each with one job, so that an app carries only what it uses. It will be built on `axum-core`, `rattle-crypto`. [rattle-framework](https://github.com/jtrefry/rattle-framework) has [the goals](https://github.com/jtrefry/rattle-framework/blob/main/docs/goals.md), and [how the libraries fit together](https://github.com/jtrefry/rattle-framework/blob/main/docs/dependencies.md).
 
 To work on this library, start with [AGENTS.md](AGENTS.md).
+
+The snake at the top is Moonshadow. It was drawn with the tools of [Rattle Trail](https://github.com/jtrefry/rattle-trail), and is not in the game yet.
 
 MIT License. See [LICENSE](LICENSE). An independent project, not affiliated with Anthropic.
