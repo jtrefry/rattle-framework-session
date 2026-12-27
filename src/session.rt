@@ -166,4 +166,13 @@ mod tests {
         assert_eq!(hex::decode("0aff"), Some(vec![10, 255]));
         assert_eq!(hex::encode(&[10, 255]), "0aff");
     }
+
+    #[test]
+    fn a_session_lasts_as_long_as_you_say() {
+        let started = sessions().lifetime(60).start("ana");
+        assert!(started.to_header_value().contains("; Max-Age=60;"));
+        let read = |later: u64| sessions().read_at(&returned(&started), now().saturating_add(later));
+        assert_eq!(read(30), Some("ana".to_string()));
+        assert_eq!(read(61), None);
+    }
 }
