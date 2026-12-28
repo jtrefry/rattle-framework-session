@@ -5,7 +5,7 @@
 <h1 align="center">rattle-framework-session</h1>
 
 <p align="center">
-  <b>Sessions for <a href="https://github.com/anthropics/rattle">Rattle</a> apps: signed cookies that remember who is signed in.</b>
+  <b>This library gives <a href="https://github.com/anthropics/rattle">Rattle</a> apps signed cookies that remember who is signed in.</b>
 </p>
 
 <p align="center">
@@ -16,24 +16,24 @@
 </p>
 
 <p align="center">
-  <a href="#the-design">The design</a> · <a href="#an-example">Example</a> · <a href="#what-is-included">What is included</a> · <a href="#add-it-to-your-app">Add it to your app</a> · <a href="https://github.com/jtrefry/rattle-framework">All libraries</a>
+  <a href="#how-does-a-session-work">How a session works</a> · <a href="#what-does-a-signed-in-route-look-like">Example</a> · <a href="#what-does-this-library-include">What is included</a> · <a href="#how-do-i-add-it-to-an-app">Add it to your app</a> · <a href="https://github.com/jtrefry/rattle-framework">All libraries</a>
 </p>
 
-## The design
+## How does a session work?
 
-When someone signs in, the server sends their browser a cookie that holds a short value, such as an account ID. The cookie is signed with a secret key that only your server has. On each request, this library checks the signature and tells your code who is calling.
+When someone signs in, the server sends their browser a cookie. The cookie holds a short value, such as an account ID. The server signs that cookie with a secret key that only the server has. On each later request, this library checks the signature and tells your code who is calling.
 
-The server does not store anything about sessions.
+The server does not store a session record. The signed cookie is enough for the next request.
 
-**Building an app?** Start with a framework: [rattle-framework-web](https://github.com/jtrefry/rattle-framework-web) for websites, or [rattle-framework-api](https://github.com/jtrefry/rattle-framework-api) for JSON APIs. You can add this library to either one.
+If you are building an app, start with a framework. Use [rattle-framework-web](https://github.com/jtrefry/rattle-framework-web) for websites, or [rattle-framework-api](https://github.com/jtrefry/rattle-framework-api) for JSON APIs. You can add this library to either one.
 
-## Why it is built this way
+## Why is the session kept in a signed cookie?
 
-A signed cookie cannot be changed or forged without the key, so the server can trust it without looking anything up. There is no table of sessions to maintain or clean up, and any server that has the key can check a cookie.
+A signed cookie cannot be changed or forged without the key, so the server can trust it without looking anything up. There is no table of sessions to maintain or clean up. Any server that has the key can check a cookie.
 
-Checking who is calling should also be impossible to forget. In our frameworks, a route that is not marked `public` must take a signed-in caller as its first argument, or the app does not compile. `SignedIn` is that argument.
+The app should also be unable to forget the sign-in check. In our frameworks, a route that is not marked `public` must take a signed-in caller as its first argument, or the app does not compile. `SignedIn` is that argument.
 
-## An example
+## What does a signed-in route look like?
 
 This program signs every visitor in as "guest" and then welcomes them back. A real app would first check who they are, for example with [rattle-framework-passkey](https://github.com/jtrefry/rattle-framework-passkey).
 
@@ -95,31 +95,33 @@ fn main() -> ExitCode {
 
 `GET /` is not marked `public`, so removing `SignedIn` from its handler would stop the build. CI builds this program on every change, and the compiler proves that it cannot panic.
 
-## What is included
+## What does this library include?
 
 | Name | What it does |
 |---|---|
-| `Sessions::new(key)` | Creates and checks cookies that are signed with your key. The key must be at least 32 bytes |
-| `start`, `end`, `read` | Signs someone in, signs them out, and reads who is signed in |
-| `cookie_name`, `lifetime` | Changes the cookie's name (`session` by default) and how long it lasts (seven days by default) |
-| `SignedIn<Account>` | The signed-in caller, as the first argument of a handler |
-| `Accounts` | The trait your app implements to turn the value in the cookie into an account |
+| `Sessions::new(key)` | Creates a session helper that signs and checks cookies with your key. The key must be at least 32 bytes. |
+| `start`, `end`, `read` | Signs someone in, signs them out, and reads who is signed in. |
+| `cookie_name`, `lifetime` | Changes the cookie name, which is `session` by default, and how long the cookie lasts, which is seven days by default. |
+| `SignedIn<Account>` | Gives a handler the signed-in caller as its first argument. |
+| `Accounts` | Lets your app turn the value in the cookie into an account. |
 
-## What you should know
+## What should I know about the cookie?
 
-- **Scripts in the browser cannot read the cookie.** It is always set as `HttpOnly`, `Secure` and `SameSite=Lax`.
-- **The value in the cookie is signed, but it is not encrypted.** The person who has the cookie can read it. Store an ID in it, never a secret.
-- **Signing out only deletes the cookie from that browser.** If someone copied the cookie earlier, their copy works until it expires. If your app needs to end sessions early, store a number with each account and put the same number in the cookie. Compare the two in `signed_in`, and change the account's number to end its sessions.
+Scripts in the browser cannot read the cookie. The library always sets it as `HttpOnly`, `Secure`, and `SameSite=Lax`.
 
-## Add it to your app
+The value in the cookie is signed, but it is not encrypted. The person who has the cookie can read it. Store an ID in it, and never store a secret.
 
-If you created your app with [rattle-framework](https://github.com/jtrefry/rattle-framework/blob/main/docs/start.md), run this in the app's folder:
+Signing out only deletes the cookie from that browser. If someone copied the cookie earlier, their copy works until it expires. If your app needs to end sessions early, store a number with each account and put the same number in the cookie. Compare the two in `signed_in`, and change the account's number to end its sessions.
+
+## How do I add it to an app?
+
+If you created your app with [rattle-framework](https://github.com/jtrefry/rattle-framework/blob/main/docs/start.md), run this command in the app's folder:
 
 ```sh
 python3 libs/rattle-framework/scripts/app.py add session
 ```
 
-It also adds any other libraries that this one needs.
+The script also adds any other libraries that this one needs.
 
 If you set up your app by hand, add this to `MODULE.bazel`, and add `@rattle_framework_session//:session` to the `deps` in `BUILD.bazel`:
 
@@ -131,7 +133,7 @@ local_path_override(
 )
 ```
 
-Rattle does not have a package registry yet, so your app has to list the folder of every library it uses. Add entries for `rattle-framework-base`, `rattle-framework-http`, `rattle-framework-json`, `rattle-framework-crypto` and `rattle-framework-axum` in the same way.
+Rattle does not have a package registry yet, so your app has to list the folder of every library it uses. Add entries for `rattle-framework-base`, `rattle-framework-http`, `rattle-framework-json`, `rattle-framework-crypto`, and `rattle-framework-axum` in the same way.
 
 ## See it in a real game
 
@@ -139,18 +141,20 @@ Rattle does not have a package registry yet, so your app has to list the folder 
 
 **[Play Rattle Trail now](https://rattletrail.com)**, free in your browser. It is a multiplayer 3D game, and the showcase for the whole family. Its players stay signed in with this library's session cookies. The [game's code](https://github.com/jtrefry/rattle-trail) is open too.
 
-## Before you use it in production
+## What should I know before I use it in production?
 
-- **Rattle is a research preview.** Anthropic says that it has not been security audited and should not be used in production. The same is true of this library.
-- **Know what the proof covers.** The compiler proves that this library is memory safe and can never panic. It also proves when a session is accepted: only if the signature was right, the session has not expired, and the value is well formed. It does not prove the signature check itself, the clock, or how the cookie is found in the request. We use tests for those. [Rattle's threat model](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md) explains what the proofs assume.
-- **Running out of memory** still stops the program.
+Rattle is a research preview. Anthropic says that it has not been security audited and should not be used in production. The same is true of this library.
 
-## More
+The compiler proves that this library is memory safe and can never panic. It also proves when a session is accepted: only if the signature was right, the session has not expired, and the value is well formed. It does not prove the signature check itself, the clock, or how the cookie is found in the request. We use tests for those. [Rattle's threat model](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md) explains what the proofs assume.
+
+Running out of memory still stops the program.
+
+## Where can I read more?
 
 This is one of the small libraries that make up [rattle-framework](https://github.com/jtrefry/rattle-framework). Its documentation explains [the goals](https://github.com/jtrefry/rattle-framework/blob/main/docs/goals.md), [how the libraries fit together](https://github.com/jtrefry/rattle-framework/blob/main/docs/dependencies.md), and [every feature you can use today](https://github.com/jtrefry/rattle-framework/blob/main/docs/features.md).
 
 To work on this library, start with [AGENTS.md](AGENTS.md). Run the tests with `bazel test //...` on x86-64 Linux.
 
-The snake at the top is Moonshadow. It was drawn with the tools of [Rattle Trail](https://github.com/jtrefry/rattle-trail), and is not in the game yet.
+The snake at the top is Moonshadow. It was drawn with the tools of [Rattle Trail](https://github.com/jtrefry/rattle-trail), and it is not in the game yet.
 
-MIT License. See [LICENSE](LICENSE). An independent project, not affiliated with Anthropic.
+This project uses the MIT License. See [LICENSE](LICENSE). It is an independent project, and it is not affiliated with Anthropic.
