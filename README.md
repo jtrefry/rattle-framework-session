@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="#the-design">The design</a> · <a href="#an-example">Example</a> · <a href="#what-is-included">What is included</a> · <a href="#add-it-to-your-app">Add it to your app</a> · <a href="https://github.com/jtrefry/rattle-framework">All libraries</a>
+  <a href="#the-design">The design</a> · <a href="#an-example">Example</a> · <a href="#what-is-included">What is included</a> · <a href="#how-do-i-add-this-library-to-my-app">How do I add this library to my app?</a> · <a href="https://github.com/jtrefry/rattle-framework">All libraries</a>
 </p>
 
 ## The design
@@ -111,17 +111,21 @@ fn main() -> ExitCode {
 - **The value in the cookie is signed, but it is not encrypted.** The person who has the cookie can read it. Store an ID in it, never a secret.
 - **Signing out only deletes the cookie from that browser.** If someone copied the cookie earlier, their copy works until it expires. If your app needs to end sessions early, store a number with each account and put the same number in the cookie. Compare the two in `signed_in`, and change the account's number to end its sessions.
 
-## Add it to your app
+## How do I add this library to my app?
 
-If you created your app with [rattle-framework](https://github.com/jtrefry/rattle-framework/blob/main/docs/start.md), run this in the app's folder:
+You can add this library with the rattle-framework script, or by hand.
+
+### How do I add it with the script?
+
+If you created your app with [rattle-framework](https://github.com/jtrefry/rattle-framework/blob/main/docs/start.md), the script adds this library and any other libraries that it needs. Run this command in the app's folder:
 
 ```sh
 python3 libs/rattle-framework/scripts/app.py add session
 ```
 
-It also adds any other libraries that this one needs.
+### How do I add it by hand?
 
-If you set up your app by hand, add this to `MODULE.bazel`, and add `@rattle_framework_session//:session` to the `deps` in `BUILD.bazel`:
+If you set up your app by hand, clone this library next to the other libraries. The Bazel module name is `rattle_framework_session`. Add this to `MODULE.bazel`, and add `@rattle_framework_session//:session` to the `deps` in `BUILD.bazel`:
 
 ```
 bazel_dep(name = "rattle_framework_session")
@@ -131,7 +135,7 @@ local_path_override(
 )
 ```
 
-Rattle does not have a package registry yet, so your app has to list the folder of every library it uses. Add entries for `rattle-framework-base`, `rattle-framework-http`, `rattle-framework-json`, `rattle-framework-crypto` and `rattle-framework-axum` in the same way.
+This library also needs `rattle-framework-base`, `rattle-framework-http`, `rattle-framework-json`, `rattle-framework-crypto`, and `rattle-framework-axum`. [Start an app](https://github.com/jtrefry/rattle-framework/blob/main/docs/start.md) explains how to clone those libraries, and how to get a listed library from the unofficial community registry.
 
 ## See it in a real game
 
