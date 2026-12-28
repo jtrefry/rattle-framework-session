@@ -137,7 +137,7 @@ Rattle does not have a package registry yet, so your app has to list the folder 
 
 [![A hiker on a forest path at a coiled golden rattlesnake, with a red ring that shows how far it can bite.](https://raw.githubusercontent.com/jtrefry/rattle-trail/main/docs/images/trail.jpg)](https://rattletrail.com)
 
-**[Play Rattle Trail now](https://rattletrail.com)**, free in your browser. It is a multiplayer 3D game, and the showcase for the whole family. Its players stay signed in with the session cookies that move here. The [game's code](https://github.com/jtrefry/rattle-trail) is open too.
+**[Play Rattle Trail now](https://rattletrail.com)**, free in your browser. It is a multiplayer 3D game, and the showcase for the whole family. Its players stay signed in with this library's session cookies. The [game's code](https://github.com/jtrefry/rattle-trail) is open too.
 
 ## Before you use it in production
 
