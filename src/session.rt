@@ -62,7 +62,7 @@ impl Sessions {
     pub fn start(&self, value: &str) -> SetCookie {
         let expires = now().saturating_add(self.lifetime);
         let payload = format!("{expires}.{}", hex::encode(value.as_bytes()));
-        let tag = hex::encode(&crypto::hmac_sha256(&self.key, payload.as_bytes()));
+        let tag = hex::encode(&self.tag(&payload).finalize());
         SetCookie::new(&self.cookie, &format!("{payload}.{tag}")).max_age(self.lifetime)
     }
 
@@ -81,9 +81,18 @@ impl Sessions {
         let cookie = cookies.get(&self.cookie)?;
         let (payload, tag) = cookie.rsplit_once('.')?;
         let tag = hex::decode(tag)?;
+        read_payload(self.tag(payload).verify(&tag), payload, at)
+    }
+
+    /// The tag covers the cookie's name too. So the value of one cookie is
+    /// refused in another, even if both are signed with the same key. A
+    /// payload that is read has no `=` in it, so the two cannot be confused.
+    fn tag(&self, payload: &str) -> crypto::HmacSha256 {
         let mut mac = crypto::HmacSha256::new(&self.key);
+        mac.update(self.cookie.as_bytes());
+        mac.update(b"=");
         mac.update(payload.as_bytes());
-        read_payload(mac.verify(&tag), payload, at)
+        mac
     }
 }
 
@@ -141,8 +150,8 @@ mod tests {
 
     #[test]
     fn a_session_ends_at_the_second_it_names() {
-        // The HMAC-SHA-256 of "+0010.4164C3a9" with the test key, made with Python's hmac.
-        let cookie = "+0010.4164C3a9.85c520411025218eb6c93137f9bf842749aa6050d78992e0e6b081edd61f2c12";
+        // The HMAC-SHA-256 of "session=+0010.4164C3a9" with the test key, made with Python's hmac.
+        let cookie = "+0010.4164C3a9.9cdee92b0d7c169af8989993fb9baea2fcca4b041d7ec9e406cd72f9a246584b";
         let cookies = Cookies(vec![("session".to_string(), cookie.to_string())]);
         assert_eq!(sessions().read_at(&cookies, 9), Some("Adé".to_string()));
         assert_eq!(sessions().read_at(&cookies, 10), None);
@@ -167,6 +176,16 @@ mod tests {
         for junk in ["", ".", "a.b.c", "1.zz.00", "1.00.0"] {
             assert_eq!(sessions().read(&Cookies(vec![("session".to_string(), junk.to_string())])), None, "{junk}");
         }
+    }
+
+    #[test]
+    fn a_cookie_does_not_count_under_another_name() {
+        // An app may have two kinds of sessions, with one key for both.
+        let (signed_in, visitor) = (sessions().cookie_name("signed_in"), sessions().cookie_name("visitor"));
+        let Cookies(mut pairs) = returned(&visitor.start("user-42"));
+        assert_eq!(visitor.read(&Cookies(pairs.clone())), Some("user-42".to_string()));
+        pairs[0].0 = "signed_in".to_string();
+        assert_eq!(signed_in.read(&Cookies(pairs)), None);
     }
 
     #[test]

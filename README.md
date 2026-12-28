@@ -109,6 +109,7 @@ fn main() -> ExitCode {
 
 - **Scripts in the browser cannot read the cookie.** It is always set as `HttpOnly`, `Secure` and `SameSite=Lax`.
 - **The value in the cookie is signed, but it is not encrypted.** The person who has the cookie can read it. Store an ID in it, never a secret.
+- **The signature covers the cookie's name too.** If your app has two kinds of sessions with different cookie names, the value of one is refused in the other, even if both use the same key.
 - **Signing out only deletes the cookie from that browser.** If someone copied the cookie earlier, their copy works until it expires. If your app needs to end sessions early, store a number with each account and put the same number in the cookie. Compare the two in `signed_in`, and change the account's number to end its sessions.
 
 ## How do I add this library to my app?
