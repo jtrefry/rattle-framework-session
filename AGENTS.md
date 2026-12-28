@@ -5,5 +5,6 @@
 - Its one job: signed session cookies, and who is signed in. Anything else belongs in another library.
 - It may be built on `axum-core`, `rattle-framework-crypto`, and what `axum-core` is built on. Only the example and the tests may use `axum`.
 - Never trust a cookie before its signature is checked. For every way to change a cookie, there must be a test that shows that it is refused.
+- **A key with fewer than 32 bytes is always refused.** The contract of `Sessions::new` says so, and also that any longer key is taken as it is.
 - `README.md` shows `examples/guests.rt`. CI fails if they differ.
 - A change is done when `bazel test //...` passes on Linux.
