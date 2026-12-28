@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="#the-design">The design</a> · <a href="#an-example">Example</a> · <a href="#what-is-included">What is included</a> · <a href="#add-it-to-your-app">Add it to your app</a> · <a href="https://github.com/jtrefry/rattle-framework">All libraries</a>
+  <a href="#the-design">The design</a> · <a href="#an-example">Example</a> · <a href="#what-is-included">What is included</a> · <a href="#how-do-i-add-this-library-to-my-app">How do I add this library to my app?</a> · <a href="https://github.com/jtrefry/rattle-framework">All libraries</a>
 </p>
 
 ## The design
@@ -111,7 +111,7 @@ fn main() -> ExitCode {
 - **The value in the cookie is signed, but it is not encrypted.** The person who has the cookie can read it. Store an ID in it, never a secret.
 - **Signing out only deletes the cookie from that browser.** If someone copied the cookie earlier, their copy works until it expires. If your app needs to end sessions early, store a number with each account and put the same number in the cookie. Compare the two in `signed_in`, and change the account's number to end its sessions.
 
-## Add it to your app
+## How do I add this library to my app?
 
 You can add this library with the rattle-framework script, or by hand.
 
