@@ -31,35 +31,35 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: jtrefry/rattle-framework-base
-          ref: a91f9e43e681ec9487353a6ae77f656a9db5a231
+          ref: 3a9eba6d715879d4fe6b9fad07f72dfbec2e0922
           path: rattle-framework-base
 
       - name: Check out rattle-framework-http
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: jtrefry/rattle-framework-http
-          ref: 32ffbb918563e7418456cf053a7477f96b7854ab
+          ref: 75357ef27773bcdb5826e4047131cf8e7293fea8
           path: rattle-framework-http
 
       - name: Check out rattle-framework-json
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: jtrefry/rattle-framework-json
-          ref: 59e3d3f1972a64bc4f40119abd753c190aad6280
+          ref: 20d283f32a3c1b2bad3478e6bb71a2efd4f47c5d
           path: rattle-framework-json
 
       - name: Check out rattle-framework-crypto
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: jtrefry/rattle-framework-crypto
-          ref: 723a9900646137de52e30eeb623e995e448a6711
+          ref: 321e43728276be4836b30cc6f876a1f37ea651e4
           path: rattle-framework-crypto
 
       - name: Check out rattle-framework-axum
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: jtrefry/rattle-framework-axum
-          ref: 44cf8af5f1979c7fadb5c22e1347d9cf70d81945
+          ref: 63e1db3b25d8a8e79dee628434c68d5e17ac9ef7
           path: rattle-framework-axum
 
       - name: Install Bazelisk

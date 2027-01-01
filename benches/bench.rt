@@ -1,0 +1,62 @@
+// SPDX-License-Identifier: MIT
+
+//! How long the main functions take. `maraca bench` builds and runs this
+//! program, and reads the lines that it prints:
+//! `BENCH <function> <nanoseconds for one call> <MB per second>`.
+
+#![dialect(Rust)]
+
+use std::hint::black_box;
+use std::time::Instant;
+
+use axum_core::http::HeaderMap;
+use axum_core::Cookies;
+use session::Sessions;
+
+const ROUNDS: u32 = 7;
+
+/// The fastest of some rounds, since everything else on the computer can only
+/// make a round slower.
+fn measure(name: &str, calls: u32, bytes: usize, work: impl Fn()) {
+    let mut best = f64::MAX;
+    for _ in 0..ROUNDS {
+        let start = Instant::now();
+        for _ in 0..calls {
+            work();
+        }
+        let each = start.elapsed().as_nanos() as f64 / calls as f64;
+        if each < best {
+            best = each;
+        }
+    }
+    println!("BENCH {name} {best:.1} {:.1}", bytes as f64 * 1000.0 / best);
+}
+
+fn main() {
+    let Ok(sessions) = Sessions::new(&[7; 32]) else {
+        return;
+    };
+    let account = "5f2b9c1e-7a40-4d7b-9c1e-7a404d7b5f2b";
+    measure("start", 5_000, account.len(), || {
+        black_box(sessions.start(black_box(account)));
+    });
+    // What the browser sends back.
+    let set = sessions.start(account).to_header_value();
+    let cookie = set.split(';').next().unwrap_or("");
+    let mut headers = HeaderMap::new();
+    if headers.append("Cookie", cookie).is_err() {
+        return;
+    }
+    let cookies = Cookies::of(&headers);
+    measure("read", 5_000, cookie.len(), || {
+        black_box(sessions.read(black_box(&cookies)).is_some());
+    });
+    let mut headers = HeaderMap::new();
+    if headers.append("Cookie", &format!("{cookie}0")).is_err() {
+        return;
+    }
+    let cookies = Cookies::of(&headers);
+    measure("read_refused", 5_000, cookie.len(), || {
+        black_box(sessions.read(black_box(&cookies)).is_none());
+    });
+}

@@ -10,6 +10,8 @@ use axum_core::http::SetCookie;
 use axum_core::Cookies;
 use base::hex;
 
+ghost { from text.TextBytes use bytes };
+
 /// Session cookie settings and the signing key.
 #[derive(Clone)]
 pub struct Sessions {
@@ -24,11 +26,13 @@ pub const MIN_KEY_BYTES: usize = 32;
 impl Sessions {
     /// Sessions signed with `key`, in a cookie named `session` that lasts
     /// seven days. The key must be at least 32 random bytes and stay secret.
+    #[total]
     pub fn new(key: &[u8]) -> Result<Sessions, &'static str>
         ensures {
             elim result [
-              | Ok sessions ↦ (sessions.key ≡ key.now) × 32 ≤ length key.now
-              | Err _ ↦ length key.now < 32
+              | Ok sessions ↦
+                  (sessions.key ≡ key.now) × (sessions.cookie ≡ bytes "session") × (sessions.lifetime ≡ 604800) × 32 ≤ length key.now
+              | Err why ↦ (why.now ≡ bytes "session key must be at least 32 bytes") × length key.now < 32
             ]
         }
     {
@@ -39,6 +43,7 @@ impl Sessions {
     }
 
     /// Use another cookie name.
+    #[total]
     pub fn cookie_name(mut self, name: &str) -> Sessions
         ensures { (result.cookie ≡ name.now) × (result.key ≡ self.key) × (result.lifetime ≡ self.lifetime) }
     {
@@ -47,6 +52,7 @@ impl Sessions {
     }
 
     /// Sessions last `seconds`.
+    #[total]
     pub fn lifetime(mut self, seconds: u64) -> Sessions
         ensures { (result.lifetime ≡ seconds) × (result.key ≡ self.key) × (result.cookie ≡ self.cookie) }
     {
