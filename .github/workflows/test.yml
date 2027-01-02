@@ -28,7 +28,7 @@ jobs:
           PY
 
       - name: Check that the pinned libraries fit together
-        uses: jtrefry/rattle-framework/.github/actions/pins@6abcb45cec0ce00c3cde805b44c1ed9312b967dd
+        uses: jtrefry/rattle-framework/.github/actions/pins@3c093b799eae507ba4b2c2ad4b6913ccf0636740
 
       - name: Check that every sample in the documentation is in a program
         uses: jtrefry/rattle-framework/.github/actions/samples@a929a5139a327f7d38c5b4f2060429bafd141668
