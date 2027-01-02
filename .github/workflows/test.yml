@@ -74,7 +74,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: jtrefry/rattle-framework-axum
-          ref: 74ebf09a0c6a589ac31c77ac9a9372db1477adda
+          ref: dbf9b5b19ce176a302c53aa7d03e40a7b21fbf50
           path: rattle-framework-axum
 
       - name: Install Bazelisk
